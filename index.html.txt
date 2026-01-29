@@ -1,0 +1,152 @@
+<index.html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Practice App</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 600px; width: 100%; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        h1 { text-align: center; color: var(--primary); font-size: 1.5rem; }
+        select, .speed-controls button { padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 15px; }
+        select { width: 100%; font-size: 1rem; cursor: pointer; }
+        .dialogue-box { min-height: 150px; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 20px; margin: 20px 0; line-height: 1.8; text-align: left; }
+        .word { display: inline-block; padding: 0 2px; font-size: 1.2rem; transition: background 0.1s; border-radius: 4px; }
+        .highlight { background-color: #fde047; font-weight: bold; transform: scale(1.1); color: black; }
+        .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .controls button { cursor: pointer; border: none; background: var(--primary); color: white; transition: opacity 0.2s; font-weight: bold; }
+        .controls button:hover { opacity: 0.8; }
+        .translation { margin-top: 15px; font-style: italic; color: #64748b; font-size: 0.9rem; text-align: center; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇺🇸 English Coach</h1>
+    
+    <label for="category">Selecciona una situación:</label>
+    <select id="category" onchange="loadDialogue()">
+        <optgroup label="Restaurante" id="opt-restaurante"></optgroup>
+        <optgroup label="Camino al Trabajo" id="opt-camino"></optgroup>
+        <optgroup label="Supermercado" id="opt-super"></optgroup>
+        <optgroup label="Hogar" id="opt-hogar"></optgroup>
+    </select>
+
+    <div id="dialogue-display" class="dialogue-box">
+        </div>
+
+    <div id="translation-display" class="translation"></div>
+
+    <div class="controls">
+        <button onclick="speak(0.5)">🐢 Lento</button>
+        <button onclick="speak(0.8)">🚶 Medio</button>
+        <button onclick="speak(1.0)">⚡ Normal</button>
+    </div>
+</div>
+
+<script>
+const dialogues = {
+    restaurante: [
+        { en: "Welcome! Table for two? Yes, please.", es: "¡Bienvenidos! ¿Mesa para dos? Sí, por favor." },
+        { en: "Are you ready to order? I want the chicken pasta.", es: "¿Están listos para ordenar? Quiero la pasta con pollo." },
+        { en: "Would you like some water? Yes, with lemon please.", es: "¿Gusta un poco de agua? Sí, con limón por favor." },
+        { en: "What is the soup of the day? It is tomato soup.", es: "¿Cuál es la sopa del día? Es sopa de tomate." },
+        { en: "Is everything okay here? Yes, the food is delicious!", es: "¿Está todo bien aquí? ¡Sí, la comida está deliciosa!" },
+        { en: "Can I have more napkins? Sure, I will bring them now.", es: "¿Me da más servilletas? Claro, las traeré ahora." },
+        { en: "Can I take your plate? Yes, I am finished. Thank you.", es: "¿Puedo retirar su plato? Sí, ya terminé. Gracias." },
+        { en: "Do you want to see the dessert menu? No, thank you.", es: "¿Quiere ver el menú de postres? No, gracias." },
+        { en: "The check, please. Of course. One moment.", es: "La cuenta, por favor. Por supuesto. Un momento." },
+        { en: "Have a great night! Thank you! You too.", es: "¡Que tenga una gran noche! ¡Gracias! Usted también." }
+    ],
+    camino: [
+        { en: "Does this bus go to downtown? Yes, it arrives in five minutes.", es: "¿Este bus va al centro? Sí, llega en cinco minutos." },
+        { en: "How much is the ticket? It is two dollars and fifty cents.", es: "¿Cuánto cuesta el boleto? Son dos dólares con cincuenta centavos." },
+        { en: "Is this seat taken? No, you can sit here.", es: "¿Está ocupado este asiento? No, puede sentarse aquí." },
+        { en: "Please, tell me when we get to Main Street. Sure, no problem.", es: "Por favor, avíseme cuando lleguemos a Main Street. Claro." },
+        { en: "Excuse me, I am looking for the subway. Go straight and turn left.", es: "Disculpe, busco el metro. Siga recto y gire a la izquierda." },
+        { en: "It is very cold today, isn't it? Yes, I need a warmer jacket.", es: "Hace mucho frío hoy, ¿verdad? Sí, necesito una chaqueta más abrigada." },
+        { en: "The train is late today. I know, I hope I am not late.", es: "El tren viene tarde. Lo sé, espero no llegar tarde." },
+        { en: "A large coffee to go, please. Sugar or milk?", es: "Un café grande para llevar, por favor. ¿Azúcar o leche?" },
+        { en: "Be careful! The light is still red. Oh, thank you for telling me.", es: "¡Cuidado! El semáforo sigue en rojo. Gracias por avisarme." },
+        { en: "Good morning! I just arrived. Hi! Put your things in the locker.", es: "¡Buen día! Acabo de llegar. ¡Hola! Pon tus cosas en el casillero." }
+    ],
+    super: [
+        { en: "Where can I find a shopping cart? They are near the entrance.", es: "¿Dónde encuentro un carrito? Están cerca de la entrada." },
+        { en: "Excuse me, where is the milk? It is in aisle four, in the back.", es: "Disculpe, ¿dónde está la leche? Pasillo cuatro, al fondo." },
+        { en: "Are these apples fresh? Yes, they arrived this morning.", es: "¿Están frescas estas manzanas? Sí, llegaron esta mañana." },
+        { en: "How much is a pound of bananas? It is eighty-nine cents.", es: "¿Cuánto cuesta la libra de bananas? 89 centavos." },
+        { en: "I need one pound of ground beef, please. Anything else?", es: "Necesito una libra de carne molida. ¿Algo más?" },
+        { en: "Do you have more eggs? Sorry, we are out of stock today.", es: "¿Tienen más huevos? Lo siento, se agotaron hoy." },
+        { en: "Is this cereal on sale? Yes, it is buy one, get one free.", es: "¿Este cereal está en oferta? Sí, es 2x1." },
+        { en: "Paper or plastic bags? I brought my own bags, thanks.", es: "¿Bolsas de papel o plástico? Traje mis propias bolsas." },
+        { en: "Will you pay with cash or credit? Credit card, please.", es: "¿Pagará en efectivo o crédito? Tarjeta de crédito." },
+        { en: "Would you like your receipt? Yes, please put it in the bag.", es: "¿Gusta su recibo? Sí, póngalo en la bolsa." }
+    ],
+    hogar: [
+        { en: "Good morning! Did you sleep well? Yes, I feel very rested.", es: "¡Buen día! ¿Dormiste bien? Sí, muy descansado." },
+        { en: "What is for breakfast today? I am making eggs and toast.", es: "¿Qué hay de desayuno? Estoy haciendo huevos y tostadas." },
+        { en: "Whose turn is it to wash the dishes? It is my turn today.", es: "¿A quién le toca lavar platos? Es mi turno hoy." },
+        { en: "Where are my house keys? They are on the kitchen table.", es: "¿Dónde están mis llaves? Están en la mesa de la cocina." },
+        { en: "Do you have dirty clothes? Yes, I will start the laundry now.", es: "¿Tienes ropa sucia? Pondré la lavadora ahora." },
+        { en: "What do you want to watch? Let's watch a movie on Netflix.", es: "¿Qué quieres ver? Veamos una película en Netflix." },
+        { en: "Can you help me cook dinner? Sure, I can chop the onions.", es: "¿Me ayudas a cocinar? Claro, puedo picar las cebollas." },
+        { en: "Is it raining outside? No, but it looks very cloudy.", es: "¿Está lloviendo afuera? No, pero se ve muy nublado." },
+        { en: "Someone is at the door. I will go and see who it is.", es: "Hay alguien en la puerta. Iré a ver quién es." },
+        { en: "I am tired. I am going to bed. Goodnight! See you tomorrow.", es: "Estoy cansado. Me voy a la cama. ¡Buenas noches!" }
+    ]
+};
+
+const select = document.getElementById('category');
+
+// Llenar el selector
+function populate() {
+    for (let cat in dialogues) {
+        const group = document.getElementById(`opt-${cat}`);
+        dialogues[cat].forEach((d, index) => {
+            const opt = document.createElement('option');
+            opt.value = `${cat}-${index}`;
+            opt.textContent = d.en.substring(0, 30) + "...";
+            group.appendChild(opt);
+        });
+    }
+}
+
+function loadDialogue() {
+    const [cat, index] = select.value.split('-');
+    const data = dialogues[cat][index];
+    const display = document.getElementById('dialogue-display');
+    const trans = document.getElementById('translation-display');
+    
+    display.innerHTML = data.en.split(" ").map(w => `<span class="word">${w}</span>`).join("");
+    trans.textContent = data.es;
+}
+
+function speak(rate) {
+    window.speechSynthesis.cancel();
+    const [cat, index] = select.value.split('-');
+    const text = dialogues[cat][index].en;
+    const words = document.querySelectorAll('.word');
+    
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'en-US';
+    msg.rate = rate;
+
+    let wordIdx = 0;
+    msg.onboundary = (event) => {
+        if (event.name === 'word') {
+            words.forEach(s => s.classList.remove('highlight'));
+            if (words[wordIdx]) words[wordIdx].classList.add('highlight');
+            wordIdx++;
+        }
+    };
+
+    window.speechSynthesis.speak(msg);
+}
+
+populate();
+loadDialogue();
+</script>
+
+</body>
+</html>
